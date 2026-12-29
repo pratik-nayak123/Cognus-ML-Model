@@ -84,6 +84,17 @@ class AIFeatureTests(unittest.TestCase):
                         expected,
                     )
 
+    def test_real_model_predicts_binary_overload_risk(self) -> None:
+        model = cognus_ai._load_model()
+        self.assertEqual(set(model.classes_), {0, 1})
+
+        student = {name: 1 for name in cognus_ai.FEATURES}
+        result = cognus_ai.predict_risk(student)
+
+        self.assertIn(result["risk_level"], {"Low", "Medium", "High"})
+        self.assertGreaterEqual(result["overload_probability"], 0.0)
+        self.assertLessEqual(result["overload_probability"], 1.0)
+
     def test_import_does_not_load_model(self) -> None:
         with patch("joblib.load", side_effect=AssertionError("loaded at import")):
             importlib.reload(cognus_ai)
