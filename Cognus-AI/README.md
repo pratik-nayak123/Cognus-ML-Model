@@ -4,17 +4,18 @@
 
 Cognus AI is the AI-side component of a Context-Aware Information Overload Risk Assessment and Adaptive Learning Support System for Digital Learning Platforms.
 
-It works with the trained Machine Learning model to assess student learning overload risk and provide personalized learning assistance.
+It integrates with the trained Machine Learning model to assess student learning overload risk and provide personalized learning assistance.
 
 ## Features
 
-- **Overload Risk Assessment:** Integrates with the trained ML model to identify Low, Medium, and High overload risk.
-- **Smart Content Breakdown:** Divides study material into smaller sections while preserving headings and paragraphs.
+- **Overload Risk Assessment:** Uses the trained ML model to identify Low, Medium, and High overload risk.
+- **Smart Content Breakdown:** Divides study material into smaller sections while preserving paragraphs and headings.
 - **Skill Classification:** Classifies learning content into Academics, Competitions, and Real-world learning.
-- **Adaptive Learning Support:** Provides learning suggestions based on overload risk and student input.
+- **Adaptive Learning Support:** Generates learning suggestions based on overload risk and student information.
 - **Context-Aware Recommendations:** Generates suggestions based on study hours, learning materials, and pending tasks.
-- **Priority Engine:** Identifies important areas that require attention.
-- **Recommendation Manager:** Combines suggestions, removes duplicates, and limits the final recommendations.
+- **Priority Engine:** Identifies important areas requiring attention.
+- **Recommendation Manager:** Combines suggestions, removes duplicates, and limits final recommendations.
+- **Topic-Based Resource Recommendations:** Provides curated learning resources based on student-selected topics such as Python, Java, Machine Learning, and Data Structures.
 
 ## Project Structure
 
@@ -30,7 +31,10 @@ Cognus-AI/
 ├── recommendation.py
 ├── recommendation_manager.py
 ├── skill_tags.py
+├── topic_recommender.py
+│
 ├── requirements.txt
+├── README.md
 │
 ├── test_adaptive_support.py
 ├── test_content_breakdown.py
@@ -38,7 +42,8 @@ Cognus-AI/
 ├── test_next_step.py
 ├── test_priority_engine.py
 ├── test_recommendation.py
-└── test_recommendation_manager.py
+├── test_recommendation_manager.py
+└── test_topic_recommender.py
 ```
 
 ## Requirements
@@ -48,13 +53,20 @@ Cognus-AI/
 - pandas 2.2.3
 - NumPy 1.26.4
 - joblib 1.4.2
+- openpyxl
 
 ## Installation
 
-Create and activate a virtual environment:
+Create a virtual environment:
 
 ```bash
 python -m venv .venv
+```
+
+Activate it on Windows:
+
+```powershell
+.venv\Scripts\activate
 ```
 
 Install dependencies:
@@ -63,7 +75,10 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-The trained ML model must also be available in the sibling `Cognus-ML-Model` directory, with its `overload_model.joblib` and `feature_ranges.py` files.
+The trained ML model must be available in the parent `Cognus-ML-Model` directory, together with:
+
+- `overload_model.joblib`
+- `feature_ranges.py`
 
 ## Run the Application
 
@@ -71,26 +86,40 @@ The trained ML model must also be available in the sibling `Cognus-ML-Model` dir
 python cognus_ai.py
 ```
 
-Enter the requested student learning information. You can also provide study material for content breakdown.
+Enter the requested student learning information.
+
+You can also:
+- Provide study material for smart content breakdown.
+- Enter learning topics separated by commas to receive curated learning resources.
+- Press Enter to skip optional inputs.
 
 ## Run Unit Tests
 
-Run all tests:
+Run all AI module tests:
 
 ```bash
 python -m unittest discover -v
 ```
 
-## Current Testing Status
+## Testing Status
 
-- 64 unit tests passed in the latest full regression test.
+Latest verification:
+
+- **72 unit tests passed.**
 - ML model integration tested successfully.
-- End-to-end application execution tested successfully.
+- Complete AI pipeline tested successfully.
+- Content breakdown tested successfully.
+- Topic-based resource recommendations tested successfully.
+- Low, Medium, and High risk responses tested successfully.
 
 ## Team Responsibility
 
-This folder contains the AI and learning-support logic developed for Cognus. Backend API development, frontend development, database management, and deployment are handled by the respective team members.
+This folder contains the AI and learning-support logic developed for Cognus.
 
-## Important Note
+Backend API development, frontend development, database management, and deployment are handled by the respective team members.
 
-The reported overload probability is a model output. Real-world prediction accuracy requires further validation using representative student data.
+## Important Notes
+
+- Overload probability is an estimated output from the trained ML model.
+- Topic-based resources are selected from a curated resource database; they are not dynamically generated or searched.
+- Real-world prediction accuracy requires further validation using representative student data.

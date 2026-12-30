@@ -1,4 +1,15 @@
 
+from pathlib import Path
+import sys
+
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+
+if str(PROJECT_DIR) not in sys.path:
+    sys.path.append(str(PROJECT_DIR))
+
+from feature_ranges import FEATURE_RANGES
+
+
 def generate_adaptive_support(prediction, student_data):
 
     if prediction not in ["Low", "Medium", "High"]:
@@ -24,8 +35,12 @@ def generate_adaptive_support(prediction, student_data):
         if not isinstance(value, (int, float)) or isinstance(value, bool):
             raise ValueError(f"{feature} must be numeric.")
 
-        if not 1 <= value <= 5:
-            raise ValueError(f"{feature} must be between 1 and 5.")
+        minimum, maximum = FEATURE_RANGES[feature]
+
+        if not minimum <= value <= maximum:
+            raise ValueError(
+                f"{feature} must be between {minimum} and {maximum}."
+            )
 
     support = []
 
