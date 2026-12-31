@@ -1,0 +1,155 @@
+/* ---------- Learning check page ---------- */
+
+.slider-item {
+  margin-bottom: 1.25rem;
+}
+
+.slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.35rem;
+}
+
+.slider-head label {
+  font-weight: 600;
+  font-size: 0.93rem;
+}
+
+.slider-value {
+  font-weight: 800;
+  color: var(--brand-dark);
+  background: var(--brand-light);
+  border-radius: 999px;
+  padding: 0.15rem 0.65rem;
+  font-size: 0.88rem;
+}
+
+.form-range::-webkit-slider-thumb {
+  background: var(--brand);
+}
+
+.form-range::-moz-range-thumb {
+  background: var(--brand);
+}
+
+.risk-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 16px;
+  padding: 1.25rem 1.4rem;
+  color: #fff;
+}
+
+.risk-low {
+  background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.risk-medium {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.risk-high {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.risk-title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.risk-pct {
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.prob-bar {
+  height: 8px;
+  background: #e5e7eb;
+  border-radius: 999px;
+  margin: 0.9rem 0 0.3rem;
+  overflow: hidden;
+}
+
+.prob-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #4f46e5, #06b6d4);
+  border-radius: 999px;
+}
+
+.res-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin: 1.2rem 0 0.5rem;
+}
+
+.res-list {
+  padding-left: 1.1rem;
+  margin: 0;
+}
+
+.res-list li {
+  margin-bottom: 0.45rem;
+  font-size: 0.93rem;
+  color: #334155;
+}
+
+.section-card {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.section-card h4 {
+  font-size: 0.93rem;
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+}
+
+.section-card p {
+  font-size: 0.9rem;
+  color: #475569;
+  margin-bottom: 0.5rem;
+}
+
+.tag-chip {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  margin-right: 0.3rem;
+  background: var(--brand-light);
+  color: var(--brand-dark);
+}
+
+.topic-block {
+  border-bottom: 1px solid var(--border);
+  padding: 0.7rem 0;
+}
+
+.topic-block:last-child {
+  border-bottom: none;
+}
+
+.resource-link {
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+
+.resource-link:hover {
+  text-decoration: underline;
+}
+
+.char-count {
+  text-align: right;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 0.35rem;
+}

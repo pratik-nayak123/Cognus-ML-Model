@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Text
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Text, Float
 from database import Base
 
 
@@ -38,4 +38,14 @@ class Feedback(Base):
     category = Column(String(20), nullable=False)
     rating = Column(Integer, nullable=False)
     message = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class LearningCheck(Base):
+    __tablename__ = "learning_checks"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    risk_level = Column(String(10), nullable=False)
+    overload_probability = Column(Float, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
