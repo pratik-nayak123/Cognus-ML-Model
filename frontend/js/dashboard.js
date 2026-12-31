@@ -1,17 +1,22 @@
 const FEATURES = [
-  { icon: "🔐", name: "Sign up and log in", desc: "Your account and secure login.", live: true },
-  { icon: "📄", name: "Smart Content Breakdown", desc: "Split long study material into short, focused parts.", live: false },
-  { icon: "📊", name: "Overload Detection", desc: "See whether you are at low, medium or high risk.", live: false },
-  { icon: "🧭", name: "Learning Assistance", desc: "Shorter sessions, simpler explanations and break tips.", live: false },
-  { icon: "🎯", name: "Study Recommendations", desc: "Know which topic to study next, with resources.", live: false },
-  { icon: "🏅", name: "Skill Development", desc: "Track academics, competitions and real-world learning.", live: false },
-  { icon: "📈", name: "Progress Analytics", desc: "Charts of your progress and where you struggle.", live: false },
-  { icon: "💬", name: "Feedback", desc: "Tell us what works and what could be better.", live: false },
-  { icon: "🏫", name: "Teacher Dashboard", desc: "See each student's risk level in one table.", live: false },
-  { icon: "🚨", name: "High-Risk Alerts", desc: "Get notified when a student needs support.", live: false },
-  { icon: "⏱️", name: "Activity Tracking", desc: "Record time spent, mistakes and retries.", live: false },
-  { icon: "🔗", name: "LMS Integration", desc: "Connect Cognus with other learning platforms.", live: false },
+  { icon: "bi bi-person-check", name: "Sign up and log in", desc: "Secure accounts for students and teachers.", live: true },
+  { icon: "bi bi-file-earmark-text", name: "Smart Content Breakdown", desc: "Split long notes into short, focused sections.", live: false },
+  { icon: "bi bi-activity", name: "Overload Detection", desc: "See whether you are at low, medium or high risk.", live: false },
+  { icon: "bi bi-compass", name: "Learning Assistance", desc: "Shorter sessions, simpler explanations and break tips.", live: false },
+  { icon: "bi bi-bullseye", name: "Study Recommendations", desc: "Know which topic to study next, with resources.", live: false },
+  { icon: "bi bi-award", name: "Skill Development", desc: "Track academics, competitions and real-world learning.", live: false },
+  { icon: "bi bi-graph-up", name: "Progress Analytics", desc: "Charts of your progress and where you struggle.", live: false },
+  { icon: "bi bi-chat-dots", name: "Feedback", desc: "Tell us what works and what could be better.", live: false },
+  { icon: "bi bi-people", name: "Teacher Dashboard", desc: "See every student's risk level in one table.", live: false },
+  { icon: "bi bi-bell", name: "High-Risk Alerts", desc: "Get notified when a student needs support.", live: false },
+  { icon: "bi bi-stopwatch", name: "Activity Tracking", desc: "Time, focus, practice and difficulty for each session.", live: true },
+  { icon: "bi bi-plug", name: "LMS Integration", desc: "Connect Cognus with other learning platforms.", live: false },
 ];
+
+function setText(id, value) {
+  const node = document.getElementById(id);
+  if (node) node.textContent = value;
+}
 
 function renderFeatures() {
   const grid = document.getElementById("featureGrid");
@@ -23,7 +28,7 @@ function renderFeatures() {
     col.innerHTML = `
       <div class="feature-card">
         <div class="d-flex justify-content-between align-items-start">
-          <div class="feature-icon">${feature.icon}</div>
+          <div class="feature-icon"><i class="${feature.icon}"></i></div>
           <span class="${feature.live ? "status-live" : "status-soon"}">
             ${feature.live ? "Live" : "Coming soon"}
           </span>
@@ -43,17 +48,30 @@ function fillHeader(user) {
     .join("")
     .slice(0, 2)
     .toUpperCase();
-
   const roleText = user.role === "teacher" ? "Teacher" : "Student";
 
-  document.getElementById("greeting").textContent = `Welcome, ${firstName}`;
-  document.getElementById("avatar").textContent = initials;
-  document.getElementById("rolePill").textContent = roleText;
-  document.getElementById("statRole").textContent = roleText;
-  document.getElementById("todayText").textContent = new Date().toLocaleDateString(
-    "en-IN",
-    { weekday: "long", day: "numeric", month: "long", year: "numeric" }
-  );
+  setText("greeting", `Welcome back, ${firstName}`);
+  setText("avatar", initials);
+  setText("rolePill", roleText);
+  setText("statRole", roleText);
+  setText("todayText", new Date().toLocaleDateString("en-IN", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }));
+}
+
+async function loadStats() {
+  try {
+    const data = await apiRequest("/api/activity/sessions/me");
+    const s = data.summary;
+    setText("statSessions", s.total_sessions);
+    setText("statMinutes", s.total_active_minutes);
+    setText("statAccuracy", s.total_sessions ? `${s.average_accuracy}%` : "—");
+  } catch (error) {
+    // Keep the default values if the stats cannot be loaded.
+  }
 }
 
 async function init() {
@@ -66,15 +84,17 @@ async function init() {
   renderFeatures();
   document.getElementById("logoutBtn").addEventListener("click", logout);
 
-  // Confirms the saved login is still valid on the server.
   try {
     const user = await apiRequest("/api/auth/me");
     fillHeader(user);
   } catch (error) {
     if (error.status === 401) {
       logout();
+      return;
     }
   }
+
+  loadStats();
 }
 
 init();
