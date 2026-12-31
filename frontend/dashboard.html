@@ -4,60 +4,90 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard · Cognus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-  <nav class="navbar app-nav px-4 py-3">
-    <div class="container-fluid p-0 d-flex align-items-center justify-content-between">
-      <span class="brand-name">Cognus</span>
-      <div class="d-flex align-items-center gap-3">
-        <span id="rolePill" class="role-pill"></span>
-        <span id="avatar" class="avatar"></span>
-        <button id="logoutBtn" class="btn btn-outline-secondary btn-sm px-3">Log out</button>
+  <div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-mark">C</span>
+        <span>Cognus</span>
       </div>
+
+      <div class="nav-label">Menu</div>
+      <a href="dashboard.html" class="nav-item-app active"><i class="bi bi-grid-1x2"></i>Dashboard</a>
+      <a href="study.html" class="nav-item-app"><i class="bi bi-stopwatch"></i>Study session</a>
+
+      <div class="nav-label">Coming soon</div>
+      <span class="nav-item-app disabled"><i class="bi bi-graph-up"></i>Progress <span class="nav-tag">Soon</span></span>
+      <span class="nav-item-app disabled"><i class="bi bi-chat-dots"></i>Feedback <span class="nav-tag">Soon</span></span>
+      <span class="nav-item-app disabled"><i class="bi bi-people"></i>Teacher view <span class="nav-tag">Soon</span></span>
+
+      <div class="sidebar-foot">Study smarter and avoid overload.</div>
+    </aside>
+
+    <!-- Main area -->
+    <div class="main-area">
+      <header class="topbar">
+        <span class="topbar-title">Dashboard</span>
+        <div class="topbar-right">
+          <span id="rolePill" class="role-pill"></span>
+          <span id="avatar" class="avatar"></span>
+          <button id="logoutBtn" class="btn btn-outline-secondary btn-sm px-3">Log out</button>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <div class="welcome-card mb-4">
+          <p class="mb-1 opacity-75" id="todayText"></p>
+          <h1 class="fw-bold mb-2" id="greeting">Welcome</h1>
+          <p class="mb-3 opacity-90">Your learning space is ready. Start a session to build your study history.</p>
+          <a href="study.html" class="btn btn-light fw-semibold rounded-pill px-4">
+            <i class="bi bi-play-fill"></i> Start a study session
+          </a>
+        </div>
+
+        <div class="row g-4 mb-5">
+          <div class="col-6 col-lg-3">
+            <div class="stat-card">
+              <div class="stat-label">Overload risk</div>
+              <p class="stat-value" id="statRisk">Not checked</p>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="stat-card">
+              <div class="stat-label">Study sessions</div>
+              <p class="stat-value" id="statSessions">0</p>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="stat-card">
+              <div class="stat-label">Minutes studied</div>
+              <p class="stat-value" id="statMinutes">0</p>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="stat-card">
+              <div class="stat-label">Average accuracy</div>
+              <p class="stat-value" id="statAccuracy">—</p>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="section-title">Features</h2>
+        <div id="featureGrid" class="row g-4"></div>
+
+      </main>
     </div>
-  </nav>
-
-  <main class="container py-4 py-md-5">
-
-    <div class="welcome-card mb-4">
-      <p class="mb-1 opacity-75" id="todayText"></p>
-      <h1 class="fw-bold mb-2" id="greeting">Welcome</h1>
-      <p class="mb-0 opacity-90">Your learning space is ready. Here is what Cognus can do for you.</p>
-    </div>
-
-    <div class="row g-4 mb-5">
-      <div class="col-6 col-lg-3">
-        <div class="card stat-card p-4">
-          <div class="stat-label">Overload risk</div>
-          <p class="stat-value">Not checked</p>
-        </div>
-      </div>
-      <div class="col-6 col-lg-3">
-        <div class="card stat-card p-4">
-          <div class="stat-label">Topics studied</div>
-          <p class="stat-value">0</p>
-        </div>
-      </div>
-      <div class="col-6 col-lg-3">
-        <div class="card stat-card p-4">
-          <div class="stat-label">Study sessions</div>
-          <p class="stat-value">0</p>
-        </div>
-      </div>
-      <div class="col-6 col-lg-3">
-        <div class="card stat-card p-4">
-          <div class="stat-label">Account type</div>
-          <p class="stat-value" id="statRole"></p>
-        </div>
-      </div>
-    </div>
-
-    <h2 class="section-title">Features</h2>
-    <div id="featureGrid" class="row g-4"></div>
-
-  </main>
+  </div>
 
   <script src="js/api.js"></script>
   <script src="js/dashboard.js"></script>

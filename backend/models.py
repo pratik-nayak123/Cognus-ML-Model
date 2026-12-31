@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, DateTime
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey
 from database import Base
 
 
@@ -11,4 +11,20 @@ class User(Base):
     email = Column(String(255), unique=True, index=True, nullable=False)
     password_hash = Column(String(255), nullable=False)
     role = Column(String(20), nullable=False, default="student")
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class StudySession(Base):
+    __tablename__ = "study_sessions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    topic = Column(String(100), nullable=False)
+    active_seconds = Column(Integer, nullable=False)
+    idle_seconds = Column(Integer, nullable=False)
+    tab_switches = Column(Integer, nullable=False)
+    questions_answered = Column(Integer, nullable=False)
+    wrong_answers = Column(Integer, nullable=False)
+    retries = Column(Integer, nullable=False)
+    difficulty = Column(Integer, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
