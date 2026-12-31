@@ -1,0 +1,166 @@
+/* ---------- Teacher dashboard ---------- */
+
+.table-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.table-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.4rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.search-box {
+  position: relative;
+  width: 280px;
+  max-width: 100%;
+}
+
+.search-box i {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+
+.search-box input {
+  padding-left: 36px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.teacher-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 860px;
+}
+
+.teacher-table th {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  background: #fafbff;
+  padding: 0.8rem 1.1rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.teacher-table td {
+  padding: 0.95rem 1.1rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  font-size: 0.93rem;
+}
+
+.teacher-table tbody tr:hover {
+  background: #fafbff;
+}
+
+.teacher-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.mini-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--brand-light);
+  color: var(--brand-dark);
+  font-weight: 700;
+  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.risk-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.risk-none {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.diff-hard,
+.diff-ok {
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.diff-hard {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.diff-ok {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.access-panel {
+  text-align: center;
+  padding: 3rem 1.5rem;
+}
+
+.access-panel i {
+  font-size: 2.6rem;
+  color: var(--brand);
+}
+
+.access-panel h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 1rem 0 0.4rem;
+}
+
+.access-panel p {
+  color: var(--muted);
+  margin: 0 auto;
+  max-width: 420px;
+}
+
+/* Student detail modal */
+.teacher-modal {
+  border: none;
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2);
+}
+
+.session-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.session-row:last-child {
+  border-bottom: none;
+}

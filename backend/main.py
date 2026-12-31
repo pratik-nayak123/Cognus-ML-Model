@@ -9,6 +9,7 @@ from auth import hash_password, verify_password, create_token, get_current_user
 from activity import router as activity_router
 from feedback import router as feedback_router
 from analytics import router as analytics_router
+from teacher import router as teacher_router
 
 Base.metadata.create_all(bind=engine)
 
@@ -24,6 +25,7 @@ app.add_middleware(
 app.include_router(activity_router)
 app.include_router(feedback_router)
 app.include_router(analytics_router)
+app.include_router(teacher_router)
 
 
 class SignUpRequest(BaseModel):

@@ -7,7 +7,7 @@ const FEATURES = [
   { icon: "bi bi-award", name: "Skill Development", desc: "Track academics, competitions and real-world learning.", live: false },
   { icon: "bi bi-graph-up", name: "Progress Analytics", desc: "Charts of your progress and where you struggle.", live: true },
   { icon: "bi bi-chat-dots", name: "Feedback", desc: "Tell us what works and what could be better.", live: true },
-  { icon: "bi bi-people", name: "Teacher Dashboard", desc: "See every student's risk level in one table.", live: false },
+  { icon: "bi bi-people", name: "Teacher Dashboard", desc: "See every student's activity and difficulty in one table.", live: true },
   { icon: "bi bi-bell", name: "High-Risk Alerts", desc: "Get notified when a student needs support.", live: false },
   { icon: "bi bi-stopwatch", name: "Activity Tracking", desc: "Time, focus, idle time and difficulty for each session.", live: true },
   { icon: "bi bi-plug", name: "LMS Integration", desc: "Connect Cognus with other learning platforms.", live: false },
@@ -80,9 +80,16 @@ async function init() {
     return;
   }
 
-  fillHeader(getUser());
+  const cached = getUser();
+  fillHeader(cached);
   renderFeatures();
   document.getElementById("logoutBtn").addEventListener("click", logout);
+
+  // Only teachers see the Teacher view link.
+  if (cached.role !== "teacher") {
+    const teacherLink = document.getElementById("teacherLink");
+    if (teacherLink) teacherLink.remove();
+  }
 
   try {
     const user = await apiRequest("/api/auth/me");
