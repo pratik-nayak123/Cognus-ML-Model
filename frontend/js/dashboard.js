@@ -5,11 +5,11 @@ const FEATURES = [
   { icon: "bi bi-compass", name: "Learning Assistance", desc: "Shorter sessions, simpler explanations and break tips.", live: false },
   { icon: "bi bi-bullseye", name: "Study Recommendations", desc: "Know which topic to study next, with resources.", live: false },
   { icon: "bi bi-award", name: "Skill Development", desc: "Track academics, competitions and real-world learning.", live: false },
-  { icon: "bi bi-graph-up", name: "Progress Analytics", desc: "Charts of your progress and where you struggle.", live: false },
+  { icon: "bi bi-graph-up", name: "Progress Analytics", desc: "Charts of your progress and where you struggle.", live: true },
   { icon: "bi bi-chat-dots", name: "Feedback", desc: "Tell us what works and what could be better.", live: true },
   { icon: "bi bi-people", name: "Teacher Dashboard", desc: "See every student's risk level in one table.", live: false },
   { icon: "bi bi-bell", name: "High-Risk Alerts", desc: "Get notified when a student needs support.", live: false },
-  { icon: "bi bi-stopwatch", name: "Activity Tracking", desc: "Time, focus, practice and difficulty for each session.", live: true },
+  { icon: "bi bi-stopwatch", name: "Activity Tracking", desc: "Time, focus, idle time and difficulty for each session.", live: true },
   { icon: "bi bi-plug", name: "LMS Integration", desc: "Connect Cognus with other learning platforms.", live: false },
 ];
 
@@ -53,7 +53,6 @@ function fillHeader(user) {
   setText("greeting", `Welcome back, ${firstName}`);
   setText("avatar", initials);
   setText("rolePill", roleText);
-  setText("statRole", roleText);
   setText("todayText", new Date().toLocaleDateString("en-IN", {
     weekday: "long",
     day: "numeric",
@@ -66,9 +65,10 @@ async function loadStats() {
   try {
     const data = await apiRequest("/api/activity/sessions/me");
     const s = data.summary;
+
     setText("statSessions", s.total_sessions);
     setText("statMinutes", s.total_active_minutes);
-    setText("statAccuracy", s.total_sessions ? `${s.average_accuracy}%` : "—");
+    setText("statDifficulty", s.total_sessions ? `${s.average_difficulty}/5` : "—");
   } catch (error) {
     // Keep the default values if the stats cannot be loaded.
   }

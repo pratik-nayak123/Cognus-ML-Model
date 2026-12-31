@@ -1,0 +1,80 @@
+/* ---------- Progress page ---------- */
+
+.range-group {
+  display: inline-flex;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.range-btn {
+  border: none;
+  background: none;
+  padding: 0.4rem 0.9rem;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--muted);
+  transition: all 0.15s;
+}
+
+.range-btn:hover {
+  color: var(--text);
+}
+
+.range-btn.active {
+  background: var(--brand-light);
+  color: var(--brand-dark);
+}
+
+.chart-box {
+  position: relative;
+  height: 260px;
+}
+
+.struggle-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.struggle-item:last-child {
+  border-bottom: none;
+}
+
+.diff-chip {
+  background: #fef3c7;
+  color: #b45309;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+}
+
+.empty-state i {
+  font-size: 2.6rem;
+  color: var(--brand);
+}
+
+.empty-state h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 1rem 0 0.4rem;
+}
+
+.empty-state p {
+  color: var(--muted);
+  margin: 0 auto;
+  max-width: 420px;
+}
