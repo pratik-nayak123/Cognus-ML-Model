@@ -6,7 +6,7 @@ const FEATURES = [
   { icon: "bi bi-bullseye", name: "Study Recommendations", desc: "Know which topic to study next, with resources.", live: false },
   { icon: "bi bi-award", name: "Skill Development", desc: "Track academics, competitions and real-world learning.", live: false },
   { icon: "bi bi-graph-up", name: "Progress Analytics", desc: "Charts of your progress and where you struggle.", live: false },
-  { icon: "bi bi-chat-dots", name: "Feedback", desc: "Tell us what works and what could be better.", live: false },
+  { icon: "bi bi-chat-dots", name: "Feedback", desc: "Tell us what works and what could be better.", live: true },
   { icon: "bi bi-people", name: "Teacher Dashboard", desc: "See every student's risk level in one table.", live: false },
   { icon: "bi bi-bell", name: "High-Risk Alerts", desc: "Get notified when a student needs support.", live: false },
   { icon: "bi bi-stopwatch", name: "Activity Tracking", desc: "Time, focus, practice and difficulty for each session.", live: true },
