@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LMS API · Cognus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/teacher.css">
+  <style>
+    .platform-item { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.9rem 0; border-bottom: 1px solid var(--border); }
+    .platform-item:last-child { border-bottom: none; }
+    .source-pill { background: var(--brand-light); color: var(--brand-dark); font-size: 0.72rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 999px; white-space: nowrap; }
+    .topic-chip { display: inline-block; background: #f1f5f9; color: #334155; font-size: 0.82rem; font-weight: 600; padding: 0.3rem 0.7rem; border-radius: 999px; margin: 0 0.35rem 0.4rem 0; }
+    .badge-soft-green { background: #d1fae5; color: #047857; font-size: 0.72rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 999px; }
+    .badge-soft-red { background: #fee2e2; color: #b91c1c; font-size: 0.72rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 999px; }
+    .new-key-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px; padding: 1rem; }
+    .new-key-box input { font-family: ui-monospace, Consolas, monospace; font-size: 0.88rem; }
+    .test-result { border-radius: 12px; font-size: 0.92rem; }
+  </style>
+</head>
+<body data-page="lms">
+  <div class="app-shell">
+
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <span class="topbar-title">LMS API</span>
+        <div class="topbar-right">
+          <span id="avatar" class="avatar"></span>
+          <button id="logoutBtn" class="btn btn-outline-secondary btn-sm px-3">Log out</button>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <div id="alertBox" class="alert alert-box d-none" role="alert"></div>
+
+        <!-- Student view: their platform activity -->
+        <div id="studentView" hidden>
+          <div class="mb-4">
+            <h1 class="page-title">Your college platform</h1>
+            <p class="page-sub">Study activity from your college learning platform, shown here and in your dashboard and progress charts.</p>
+          </div>
+
+          <div class="row g-4 mb-4">
+            <div class="col-6 col-lg-4">
+              <div class="stat-card">
+                <div class="stat-label">Connected platforms</div>
+                <p class="stat-value" id="statPlatforms">0</p>
+              </div>
+            </div>
+            <div class="col-6 col-lg-4">
+              <div class="stat-card">
+                <div class="stat-label">Activity received</div>
+                <p class="stat-value" id="statEvents">0</p>
+              </div>
+            </div>
+            <div class="col-6 col-lg-4">
+              <div class="stat-card">
+                <div class="stat-label">Minutes from platform</div>
+                <p class="stat-value" id="statMinutes">0</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4">
+            <div class="col-lg-8">
+              <div class="panel">
+                <h2 class="panel-title">Recent activity from your platform</h2>
+                <div id="activityList"></div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="panel mb-4">
+                <h2 class="panel-title">Topics covered</h2>
+                <div id="topicChips"></div>
+              </div>
+              <div class="panel">
+                <h2 class="panel-title">How it works</h2>
+                <p class="small text-muted mb-0">Your college platform sends your study sessions to Cognus automatically. Nothing to do on your side. If something is missing, ask your teacher to check the connection.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Teacher view: everything for connecting a platform -->
+        <div id="teacherView" hidden>
+          <div class="mb-4">
+            <h1 class="page-title">Connect a learning platform</h1>
+            <p class="page-sub">Step 1 creates a key. Step 2 tests it here. Step 3 shows what the student sees.</p>
+          </div>
+
+          <!-- Step 1: create key -->
+          <div class="row g-4 mb-4">
+            <div class="col-lg-5">
+              <div class="panel h-100">
+                <h2 class="panel-title">Step 1: Create a key</h2>
+                <p class="text-muted small mb-3">One key per platform. You can revoke it at any time.</p>
+
+                <form id="keyForm" novalidate>
+                  <label for="keyName" class="form-label fw-semibold">Platform name</label>
+                  <input type="text" id="keyName" class="form-control mb-3" placeholder="e.g. College LMS" maxlength="100">
+                  <button id="createKeyBtn" type="submit" class="btn btn-brand w-100">Create key</button>
+                </form>
+
+                <div id="newKeyBox" class="new-key-box mt-4" hidden>
+                  <div class="fw-semibold mb-1">Your new key</div>
+                  <div class="small text-muted mb-2">Copy it now. For security, it is shown only once. It is filled in automatically in Step 2.</div>
+                  <div class="input-group">
+                    <input type="text" id="newKeyValue" class="form-control" readonly>
+                    <button id="copyKeyBtn" type="button" class="btn btn-soft">Copy</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-7">
+              <div class="panel h-100">
+                <h2 class="panel-title">Your platform keys</h2>
+                <div class="table-wrap">
+                  <table class="teacher-table" style="min-width: 520px;">
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Key</th>
+                        <th>Last used</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="keyRows"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: test -->
+          <div class="panel mb-4">
+            <h2 class="panel-title">Step 2: Send a test study session</h2>
+            <p class="text-muted small mb-4">This works like your college platform: it sends one study session to Cognus with your key. The key is filled in for you after you create it.</p>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="testKey" class="form-label fw-semibold">API key</label>
+                <input type="text" id="testKey" class="form-control" placeholder="cgn_...">
+              </div>
+              <div class="col-md-6">
+                <label for="testEmail" class="form-label fw-semibold">Student email</label>
+                <input type="email" id="testEmail" class="form-control" placeholder="student@example.com">
+              </div>
+              <div class="col-md-6">
+                <label for="testTopic" class="form-label fw-semibold">Topic</label>
+                <input type="text" id="testTopic" class="form-control" value="Python loops" maxlength="100">
+              </div>
+              <div class="col-md-3">
+                <label for="testMinutes" class="form-label fw-semibold">Minutes</label>
+                <input type="number" id="testMinutes" class="form-control" value="20" min="1" max="1440">
+              </div>
+              <div class="col-md-3">
+                <label for="testDifficulty" class="form-label fw-semibold">Difficulty (1 to 5)</label>
+                <input type="number" id="testDifficulty" class="form-control" value="3" min="1" max="5">
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+              <button id="checkKeyBtn" type="button" class="btn btn-soft">Check key</button>
+              <button id="sendTestBtn" type="button" class="btn btn-brand">Send test study session</button>
+            </div>
+
+            <div id="testResult" class="test-result alert d-none mt-4 mb-0" role="alert"></div>
+          </div>
+
+          <!-- Step 3: what the student sees -->
+          <div class="panel">
+            <h2 class="panel-title">Step 3: Check what the student sees</h2>
+            <p class="text-muted small mb-0">After a successful test, log in as that student in a private window and open <strong>LMS API</strong>. The session appears there, with the platform name on the right, and on their dashboard.</p>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/lms.js"></script>
+</body>
+</html>

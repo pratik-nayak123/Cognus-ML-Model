@@ -10,8 +10,15 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/app.css">
+  <style>
+    .quick-tile { display: flex; flex-direction: column; gap: 0.6rem; height: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem; box-shadow: var(--shadow); color: var(--text); text-decoration: none; transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; }
+    .quick-tile:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08); border-color: #c7d2fe; color: var(--text); }
+    .quick-icon { width: 44px; height: 44px; border-radius: 12px; background: var(--brand-light); color: var(--brand); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+    .quick-tile h3 { font-size: 1rem; font-weight: 700; margin: 0.2rem 0 0; }
+    .quick-tile p { font-size: 0.88rem; color: var(--muted); margin: 0; }
+  </style>
 </head>
-<body>
+<body data-page="dashboard">
   <div class="app-shell">
 
     <aside class="sidebar" id="sidebar"></aside>
@@ -31,15 +38,10 @@
         <div class="welcome-card mb-4">
           <p class="mb-1 opacity-75" id="todayText"></p>
           <h1 class="fw-bold mb-2" id="greeting">Welcome</h1>
-          <p class="mb-3 opacity-90">Your learning space is ready. Start a session or check how much you are taking on.</p>
-          <div class="d-flex flex-wrap gap-2">
-            <a href="study.html" class="btn btn-light fw-semibold rounded-pill px-4">
-              <i class="bi bi-play-fill"></i> Start a study session
-            </a>
-            <a href="learning-check.html" class="btn btn-outline-light fw-semibold rounded-pill px-4">
-              <i class="bi bi-activity"></i> Check my learning load
-            </a>
-          </div>
+          <p class="mb-3 opacity-90">Here is your learning space. Pick up where you left off.</p>
+          <a href="study.html" class="btn btn-light fw-semibold rounded-pill px-4">
+            <i class="bi bi-play-fill"></i> Start a study session
+          </a>
         </div>
 
         <div class="row g-4 mb-5">
@@ -70,8 +72,16 @@
           </div>
         </div>
 
-        <h2 class="section-title">Features</h2>
-        <div id="featureGrid" class="row g-4"></div>
+        <h2 class="section-title">Quick actions</h2>
+        <div id="quickGrid" class="row g-4 mb-5"></div>
+
+        <div class="panel">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="panel-title mb-0">Recent sessions</h2>
+            <a href="progress.html" class="small fw-semibold text-decoration-none">View progress</a>
+          </div>
+          <div id="recentList"></div>
+        </div>
 
       </main>
     </div>

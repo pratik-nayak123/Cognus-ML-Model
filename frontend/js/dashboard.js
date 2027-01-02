@@ -1,16 +1,11 @@
-const FEATURES = [
-  { icon: "bi bi-person-check", name: "Sign up and log in", desc: "Secure accounts for students and teachers.", live: true, role: "all", href: null },
-  { icon: "bi bi-file-earmark-text", name: "Smart Content Breakdown", desc: "Split long notes into short, focused sections.", live: true, role: "all", href: "learning-check.html" },
-  { icon: "bi bi-activity", name: "Overload Detection", desc: "See whether you are at low, medium or high risk.", live: true, role: "all", href: "learning-check.html" },
-  { icon: "bi bi-compass", name: "Learning Assistance", desc: "Shorter sessions, simpler explanations and break tips.", live: true, role: "all", href: "learning-check.html" },
-  { icon: "bi bi-bullseye", name: "Study Recommendations", desc: "Know which topic to study next, with resources.", live: true, role: "all", href: "learning-check.html" },
-  { icon: "bi bi-award", name: "Skill Development", desc: "Track academics, competitions and real-world learning.", live: true, role: "all", href: "learning-check.html" },
-  { icon: "bi bi-graph-up", name: "Progress Analytics", desc: "Charts of your progress and where you struggle.", live: true, role: "all", href: "progress.html" },
-  { icon: "bi bi-chat-dots", name: "Feedback", desc: "Tell us what works and what could be better.", live: true, role: "all", href: "feedback.html" },
-  { icon: "bi bi-people", name: "Teacher Dashboard", desc: "See every student's activity and difficulty in one table.", live: true, role: "teacher", href: "teacher.html" },
-  { icon: "bi bi-bell", name: "High-Risk Alerts", desc: "Get notified when a student needs support.", live: false, role: "teacher", href: null },
-  { icon: "bi bi-stopwatch", name: "Activity Tracking", desc: "Time, focus, idle time and difficulty for each session.", live: true, role: "all", href: "study.html" },
-  { icon: "bi bi-plug", name: "LMS Integration", desc: "Connect Cognus with other learning platforms.", live: false, role: "all", href: null },
+// Quick actions for each role. LMS API is for students only.
+const QUICK_ACTIONS = [
+  { icon: "bi-stopwatch", title: "Study session", desc: "Track focus, breaks and how hard it felt.", href: "study.html", roles: ["student", "teacher"] },
+  { icon: "bi-activity", title: "Learning check", desc: "See your overload risk and next steps.", href: "learning-check.html", roles: ["student", "teacher"] },
+  { icon: "bi-graph-up", title: "Progress", desc: "Charts of your minutes, difficulty and topics.", href: "progress.html", roles: ["student", "teacher"] },
+  { icon: "bi-chat-dots", title: "Feedback", desc: "Tell us what works and what could be better.", href: "feedback.html", roles: ["student", "teacher"] },
+  { icon: "bi-plug", title: "LMS API", desc: "How your college platform connects to Cognus.", href: "lms.html", roles: ["student"] },
+  { icon: "bi-people", title: "Teacher view", desc: "See every student's activity and alerts.", href: "teacher.html", roles: ["teacher"] },
 ];
 
 function setText(id, value) {
@@ -18,33 +13,38 @@ function setText(id, value) {
   if (node) node.textContent = value;
 }
 
-function renderFeatures(role) {
-  const grid = document.getElementById("featureGrid");
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function formatDate(iso) {
+  // The server sends UTC time without the "Z", so add it to show the right local time.
+  const date = new Date(iso.endsWith("Z") ? iso : iso + "Z");
+  return date.toLocaleString("en-IN", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function renderQuickActions(role) {
+  const grid = document.getElementById("quickGrid");
   if (!grid) return;
-  grid.innerHTML = "";
 
-  FEATURES
-    .filter((feature) => feature.role === "all" || feature.role === role)
-    .forEach((feature) => {
-      const card = `
-        <div class="feature-card">
-          <div class="d-flex justify-content-between align-items-start">
-            <div class="feature-icon"><i class="${feature.icon}"></i></div>
-            <span class="${feature.live ? "status-live" : "status-soon"}">
-              ${feature.live ? "Live" : "Coming soon"}
-            </span>
-          </div>
-          <h3>${feature.name}</h3>
-          <p>${feature.desc}</p>
-        </div>`;
-
-      const col = document.createElement("div");
-      col.className = "col-md-6 col-xl-4";
-      col.innerHTML = feature.href
-        ? `<a href="${feature.href}" class="text-decoration-none text-reset d-block h-100">${card}</a>`
-        : card;
-      grid.appendChild(col);
-    });
+  grid.innerHTML = QUICK_ACTIONS
+    .filter((action) => action.roles.includes(role))
+    .map((action) => `
+      <div class="col-sm-6 col-xl-3">
+        <a href="${action.href}" class="quick-tile">
+          <span class="quick-icon"><i class="bi ${action.icon}"></i></span>
+          <h3>${action.title}</h3>
+          <p>${action.desc}</p>
+        </a>
+      </div>`)
+    .join("");
 }
 
 function fillHeader(user) {
@@ -76,12 +76,31 @@ async function loadStats() {
     setText("statSessions", s.total_sessions);
     setText("statMinutes", s.total_active_minutes);
     setText("statDifficulty", s.total_sessions ? `${s.average_difficulty}/5` : "—");
+
+    const list = document.getElementById("recentList");
+    if (!data.sessions.length) {
+      list.innerHTML = `<p class="text-muted small mb-0">No sessions yet. Start one to see it here.</p>`;
+      return;
+    }
+
+    list.innerHTML = data.sessions
+      .slice(0, 5)
+      .map((item) => `
+        <div class="recent-item">
+          <div>
+            <strong>${escapeHtml(item.topic)}</strong>
+            <div class="small text-muted">
+              ${formatDate(item.created_at)} · ${Math.round(item.active_seconds / 60)} min · difficulty ${item.difficulty}/5
+            </div>
+          </div>
+          <span class="acc-badge">${Math.round(item.active_seconds / 60)}m</span>
+        </div>`)
+      .join("");
   } catch (error) {
     // Keep the default values if the stats cannot be loaded.
   }
 }
 
-// Shows the risk from the student's most recent learning check.
 async function loadRisk() {
   try {
     const data = await apiRequest("/api/learning/history");
@@ -113,13 +132,13 @@ async function init() {
   }
 
   fillHeader(cached);
-  renderFeatures(cached.role);
+  renderQuickActions(cached.role);
   document.getElementById("logoutBtn").addEventListener("click", logout);
 
   try {
     const user = await apiRequest("/api/auth/me");
     fillHeader(user);
-    renderFeatures(user.role);
+    renderQuickActions(user.role);
   } catch (error) {
     if (error.status === 401) {
       logout();

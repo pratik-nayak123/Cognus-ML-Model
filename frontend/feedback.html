@@ -12,29 +12,11 @@
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/feedback.css">
 </head>
-<body>
+<body data-page="feedback">
   <div class="app-shell">
 
-    <!-- Sidebar -->
-    <aside class="sidebar">
-      <div class="sidebar-brand">
-        <span class="brand-mark">C</span>
-        <span>Cognus</span>
-      </div>
+    <aside class="sidebar" id="sidebar"></aside>
 
-      <div class="nav-label">Menu</div>
-      <a href="dashboard.html" class="nav-item-app"><i class="bi bi-grid-1x2"></i>Dashboard</a>
-      <a href="study.html" class="nav-item-app"><i class="bi bi-stopwatch"></i>Study session</a>
-      <a href="progress.html" class="nav-item-app"><i class="bi bi-graph-up"></i>Progress</a>
-      <a href="feedback.html" class="nav-item-app active"><i class="bi bi-chat-dots"></i>Feedback</a>
-
-      <div class="nav-label">Coming soon</div>
-      <span class="nav-item-app disabled"><i class="bi bi-people"></i>Teacher view <span class="nav-tag">Soon</span></span>
-
-      <div class="sidebar-foot">Your feedback helps us improve Cognus.</div>
-    </aside>
-
-    <!-- Main area -->
     <div class="main-area">
       <header class="topbar">
         <span class="topbar-title">Feedback</span>
@@ -55,7 +37,6 @@
 
         <div class="row g-4">
 
-          <!-- Left: form -->
           <div class="col-lg-7">
             <form id="feedbackForm" class="panel" novalidate>
 
@@ -70,27 +51,15 @@
                 <div class="cat-grid">
                   <label class="cat-option">
                     <input type="radio" name="category" value="idea">
-                    <span class="cat-card">
-                      <i class="bi bi-lightbulb"></i>
-                      Idea
-                      <small>A new feature</small>
-                    </span>
+                    <span class="cat-card"><i class="bi bi-lightbulb"></i>Idea<small>A new feature</small></span>
                   </label>
                   <label class="cat-option">
                     <input type="radio" name="category" value="bug">
-                    <span class="cat-card">
-                      <i class="bi bi-bug"></i>
-                      Bug
-                      <small>Something broke</small>
-                    </span>
+                    <span class="cat-card"><i class="bi bi-bug"></i>Bug<small>Something broke</small></span>
                   </label>
                   <label class="cat-option">
                     <input type="radio" name="category" value="general" checked>
-                    <span class="cat-card">
-                      <i class="bi bi-chat-left-text"></i>
-                      General
-                      <small>Anything else</small>
-                    </span>
+                    <span class="cat-card"><i class="bi bi-chat-left-text"></i>General<small>Anything else</small></span>
                   </label>
                 </div>
               </div>
@@ -108,9 +77,7 @@
             </form>
           </div>
 
-          <!-- Right: tips and history -->
           <div class="col-lg-5">
-
             <div class="panel mb-4">
               <h2 class="panel-title">What makes feedback useful</h2>
               <ul class="tip-list">
@@ -127,8 +94,8 @@
               </div>
               <div id="historyList"></div>
             </div>
-
           </div>
+
         </div>
 
       </main>
