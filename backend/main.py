@@ -11,6 +11,7 @@ from feedback import router as feedback_router
 from analytics import router as analytics_router
 from teacher import router as teacher_router
 from ai_routes import router as ai_router
+from lms import router as lms_router
 
 Base.metadata.create_all(bind=engine)
 
@@ -28,6 +29,7 @@ app.include_router(feedback_router)
 app.include_router(analytics_router)
 app.include_router(teacher_router)
 app.include_router(ai_router)
+app.include_router(lms_router)
 
 
 class SignUpRequest(BaseModel):

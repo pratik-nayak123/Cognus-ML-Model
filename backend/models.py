@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Text, Float
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Text, Float, Boolean
 from database import Base
 
 
@@ -62,3 +62,31 @@ class RiskAlert(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow)
     reviewed_at = Column(DateTime, nullable=True)
+
+
+class LmsKey(Base):
+    __tablename__ = "lms_keys"
+
+    id = Column(Integer, primary_key=True, index=True)
+    owner_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    name = Column(String(100), nullable=False)
+    key_prefix = Column(String(12), nullable=False)
+    key_hash = Column(String(64), nullable=False, unique=True, index=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    last_used_at = Column(DateTime, nullable=True)
+    revoked = Column(Boolean, nullable=False, default=False)
+
+
+class LmsEvent(Base):
+    __tablename__ = "lms_events"
+
+    id = Column(Integer, primary_key=True, index=True)
+    key_id = Column(Integer, ForeignKey("lms_keys.id"), nullable=False, index=True)
+    student_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    platform = Column(String(100), nullable=False)
+    topic = Column(String(100), nullable=False)
+    active_seconds = Column(Integer, nullable=False)
+    idle_seconds = Column(Integer, nullable=False)
+    tab_switches = Column(Integer, nullable=False)
+    difficulty = Column(Integer, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)

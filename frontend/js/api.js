@@ -1,5 +1,11 @@
-// Address of the FastAPI backend. Change this when you deploy.
-const API_URL = "http://127.0.0.1:8000";
+// Local backend for development. Online backend for the live site.
+const LOCAL_API = "http://127.0.0.1:8000";
+const LIVE_API = "https://cognus-api.onrender.com"; // change to your Render address
+
+const API_URL =
+  location.hostname === "localhost" || location.hostname === "127.0.0.1"
+    ? LOCAL_API
+    : LIVE_API;
 
 function getToken() {
   return localStorage.getItem("cognus_token");
@@ -29,7 +35,6 @@ function logout() {
   window.location.href = "index.html";
 }
 
-// Redirects to the dashboard if the user is already logged in.
 function redirectIfLoggedIn() {
   if (getToken() && getUser()) {
     window.location.href = "dashboard.html";
@@ -53,7 +58,6 @@ function setLoading(button, isLoading, label) {
   button.textContent = isLoading ? "Please wait..." : label;
 }
 
-// Makes the Show / Hide button work on any password field.
 function setupPasswordToggles() {
   document.querySelectorAll("[data-toggle='password']").forEach((button) => {
     button.addEventListener("click", () => {
@@ -66,45 +70,41 @@ function setupPasswordToggles() {
   });
 }
 
-// ---------- Sidebar: the same menu on every app page ----------
+// ---------- Sidebar: written once here, used by every page ----------
 
-const NAV_ITEMS = [
+// Shown to students and teachers.
+const MENU_ITEMS = [
   { href: "dashboard.html", icon: "bi-grid-1x2", label: "Dashboard" },
   { href: "study.html", icon: "bi-stopwatch", label: "Study session" },
   { href: "learning-check.html", icon: "bi-activity", label: "Learning check" },
   { href: "progress.html", icon: "bi-graph-up", label: "Progress" },
   { href: "feedback.html", icon: "bi-chat-dots", label: "Feedback" },
+  { href: "lms.html", icon: "bi-plug", label: "LMS API" },
 ];
 
-// Only teachers see this item.
-const TEACHER_ITEM = { href: "teacher.html", icon: "bi-people", label: "Teacher view" };
-
-const SOON_ITEMS = [
-  { icon: "bi-bell", label: "High-risk alerts" },
-  { icon: "bi-plug", label: "LMS API" },
+// Teachers only.
+const TEACHER_MENU = [
+  { href: "teacher.html", icon: "bi-people", label: "Teacher view" },
 ];
 
-function renderSidebar(user) {
+function renderSidebar() {
   const aside = document.getElementById("sidebar");
-  if (!aside) return false;
+  if (!aside) return;
 
+  const user = getUser();
+  const isTeacher = !!user && user.role === "teacher";
+
+  // The current page comes from the file name in the address bar.
   const current = window.location.pathname.split("/").pop() || "dashboard.html";
-  const isTeacher = user && user.role === "teacher";
-  const menu = isTeacher ? [...NAV_ITEMS, TEACHER_ITEM] : NAV_ITEMS;
 
-  const menuHtml = menu
-    .map((item) => `
-      <a href="${item.href}" class="nav-item-app ${item.href === current ? "active" : ""}">
-        <i class="bi ${item.icon}"></i>${item.label}
-      </a>`)
-    .join("");
+  const menuLink = (item) => `
+    <a href="${item.href}" class="nav-item-app${item.href === current ? " active" : ""}">
+      <i class="bi ${item.icon}"></i>${item.label}
+    </a>`;
 
-  const soonHtml = SOON_ITEMS
-    .map((item) => `
-      <span class="nav-item-app disabled">
-        <i class="bi ${item.icon}"></i>${item.label} <span class="nav-tag">Soon</span>
-      </span>`)
-    .join("");
+  const teacherSection = isTeacher
+    ? `<div class="nav-label">Teacher</div>${TEACHER_MENU.map(menuLink).join("")}`
+    : "";
 
   aside.innerHTML = `
     <div class="sidebar-brand">
@@ -113,32 +113,11 @@ function renderSidebar(user) {
     </div>
 
     <div class="nav-label">Menu</div>
-    ${menuHtml}
+    ${MENU_ITEMS.map(menuLink).join("")}
 
-    <div class="nav-label">Coming soon</div>
-    ${soonHtml}
+    ${teacherSection}
 
     <div class="sidebar-foot">Study smarter and avoid overload.</div>`;
-
-  return true;
-}
-
-// Used only on a page with a hand-written sidebar: removes the teacher link for students.
-function hideTeacherLinksForStudents() {
-  const user = getUser();
-  if (!user || user.role === "teacher") return;
-
-  document.querySelectorAll(".sidebar .nav-item-app").forEach((item) => {
-    if (item.textContent.trim().toLowerCase().startsWith("teacher view")) {
-      item.remove();
-    }
-  });
-}
-
-function setupSidebar() {
-  if (!renderSidebar(getUser())) {
-    hideTeacherLinksForStudents();
-  }
 }
 
 // ---------- Requests to the backend ----------
@@ -173,4 +152,4 @@ async function apiRequest(path, options = {}) {
 }
 
 setupPasswordToggles();
-setupSidebar();
+renderSidebar();

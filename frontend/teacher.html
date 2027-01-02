@@ -12,51 +12,17 @@
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/teacher.css">
   <style>
-    /* Risk colours for badges (used by the table and the alerts list) */
     .risk-badge-low { background: #d1fae5; color: #047857; }
     .risk-badge-medium { background: #fef3c7; color: #b45309; }
     .risk-badge-high { background: #fee2e2; color: #b91c1c; }
-
-    .alert-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-      flex-wrap: wrap;
-      padding: 0.9rem 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .alert-item:last-child {
-      border-bottom: none;
-    }
-
-    .segmented {
-      display: inline-flex;
-      background: #f1f5f9;
-      border-radius: 10px;
-      padding: 3px;
-      gap: 3px;
-    }
-
-    .segmented button {
-      border: none;
-      background: none;
-      padding: 0.3rem 0.85rem;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .segmented button.active {
-      background: #fff;
-      color: var(--brand-dark);
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-    }
+    .alert-item { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 0.9rem 0; border-bottom: 1px solid var(--border); }
+    .alert-item:last-child { border-bottom: none; }
+    .segmented { display: inline-flex; background: #f1f5f9; border-radius: 10px; padding: 3px; gap: 3px; }
+    .segmented button { border: none; background: none; padding: 0.3rem 0.85rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+    .segmented button.active { background: #fff; color: var(--brand-dark); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); }
   </style>
 </head>
-<body>
+<body data-page="teacher">
   <div class="app-shell">
 
     <aside class="sidebar" id="sidebar"></aside>
@@ -74,12 +40,11 @@
 
         <div class="mb-4">
           <h1 class="page-title">Your students</h1>
-          <p class="page-sub">See how each student is studying and who may need support.</p>
+          <p class="page-sub">See how each student is studying and review high-risk alerts. To connect a learning platform, use the LMS API page.</p>
         </div>
 
         <div id="alertBox" class="alert alert-box d-none" role="alert"></div>
 
-        <!-- Shown to students who open this page -->
         <div id="accessDenied" class="panel access-panel" hidden>
           <i class="bi bi-lock"></i>
           <h2>Teacher access only</h2>
@@ -87,14 +52,7 @@
           <a href="dashboard.html" class="btn btn-brand px-4 mt-3">Go to dashboard</a>
         </div>
 
-        <!-- Shown when no students have signed up yet -->
-        <div id="emptyState" class="panel access-panel" hidden>
-          <i class="bi bi-person-plus"></i>
-          <h2>No students yet</h2>
-          <p>When students create accounts, they will appear here with their study activity.</p>
-        </div>
-
-        <div id="contentArea">
+        <div id="teacherContent" hidden>
 
           <div class="row g-4 mb-4">
             <div class="col-6 col-lg-3">
@@ -123,7 +81,6 @@
             </div>
           </div>
 
-          <!-- High-risk alerts -->
           <div class="panel mb-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
               <div>
@@ -138,8 +95,13 @@
             <div id="alertList" class="mt-3"></div>
           </div>
 
-          <!-- Student table -->
-          <div class="table-card">
+          <div id="emptyState" class="panel access-panel" hidden>
+            <i class="bi bi-person-plus"></i>
+            <h2>No students yet</h2>
+            <p>When students create accounts, they will appear here with their study activity.</p>
+          </div>
+
+          <div id="tableCard" class="table-card">
             <div class="table-head">
               <div>
                 <h2 class="panel-title mb-0">Student activity</h2>
@@ -150,7 +112,6 @@
                 <input type="search" id="searchInput" class="form-control" placeholder="Search by name or email">
               </div>
             </div>
-
             <div class="table-wrap">
               <table class="teacher-table">
                 <thead>
@@ -174,7 +135,6 @@
     </div>
   </div>
 
-  <!-- Student detail popup -->
   <div class="modal fade" id="studentModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
       <div class="modal-content teacher-modal">
