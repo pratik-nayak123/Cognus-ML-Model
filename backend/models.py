@@ -49,3 +49,16 @@ class LearningCheck(Base):
     risk_level = Column(String(10), nullable=False)
     overload_probability = Column(Float, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class RiskAlert(Base):
+    __tablename__ = "risk_alerts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    student_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    risk_level = Column(String(10), nullable=False)
+    overload_probability = Column(Float, nullable=False)
+    status = Column(String(10), nullable=False, default="open", index=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow)
+    reviewed_at = Column(DateTime, nullable=True)

@@ -1,5 +1,6 @@
 let allStudents = [];
 let studentModal = null;
+let alertView = "open";
 
 function setText(id, value) {
   const node = document.getElementById(id);
@@ -37,13 +38,19 @@ function difficultyChip(value) {
   return `<span class="${css}">${value}/5</span>`;
 }
 
+function riskBadge(level, percent) {
+  if (!level) {
+    return `<span class="risk-badge risk-none">Not checked</span>`;
+  }
+  const colour = { Low: "risk-badge-low", Medium: "risk-badge-medium", High: "risk-badge-high" }[level] || "risk-none";
+  return `<span class="risk-badge ${colour}">${escapeHtml(level)} · ${percent}%</span>`;
+}
+
 function renderStats(students) {
-  const sessions = students.reduce((sum, s) => sum + s.total_sessions, 0);
   const minutes = students.reduce((sum, s) => sum + s.total_active_minutes, 0);
   const hard = students.filter((s) => s.average_difficulty !== null && s.average_difficulty >= 4).length;
 
   setText("statStudents", students.length);
-  setText("statSessions", sessions);
   setText("statMinutes", minutes);
   setText("statHard", hard);
 }
@@ -72,7 +79,7 @@ function renderTable(list) {
         <td>${s.total_active_minutes}</td>
         <td>${s.average_difficulty === null ? "—" : difficultyChip(s.average_difficulty)}</td>
         <td class="small text-muted">${s.last_active ? formatDate(s.last_active) : "No sessions yet"}</td>
-        <td><span class="risk-badge risk-none">Not checked</span></td>
+        <td>${riskBadge(s.latest_risk, s.latest_probability)}</td>
         <td class="text-end"><button class="btn btn-soft btn-sm" data-id="${s.id}">View</button></td>
       </tr>`)
     .join("");
@@ -80,6 +87,38 @@ function renderTable(list) {
   body.querySelectorAll("button[data-id]").forEach((btn) => {
     btn.addEventListener("click", () => openStudent(Number(btn.dataset.id)));
   });
+}
+
+function renderAlerts(list) {
+  const box = document.getElementById("alertList");
+
+  if (!list.length) {
+    box.innerHTML = `<p class="text-muted small mb-0">${
+      alertView === "open"
+        ? "No open alerts. Students with a High risk check will appear here."
+        : "No reviewed alerts yet."
+    }</p>`;
+    return;
+  }
+
+  box.innerHTML = list
+    .map((a) => `
+      <div class="alert-item">
+        <div class="d-flex align-items-center gap-3">
+          <span class="mini-avatar">${escapeHtml(initials(a.name))}</span>
+          <div>
+            <div class="fw-semibold">${escapeHtml(a.name)}</div>
+            <div class="small text-muted">${escapeHtml(a.email)} · ${formatDate(a.created_at)}</div>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          ${riskBadge(a.risk_level, a.probability)}
+          ${a.status === "open"
+            ? `<button class="btn btn-soft btn-sm" data-review="${a.id}">Mark reviewed</button>`
+            : `<span class="small text-muted">Reviewed ${a.reviewed_at ? formatDate(a.reviewed_at) : ""}</span>`}
+        </div>
+      </div>`)
+    .join("");
 }
 
 function renderSessions(list) {
@@ -117,10 +156,7 @@ async function openStudent(id) {
     setText("modalEmail", data.student.email);
     setText("mSessions", data.summary.total_sessions);
     setText("mMinutes", data.summary.total_active_minutes);
-    setText(
-      "mDifficulty",
-      data.summary.total_sessions ? `${data.summary.average_difficulty}/5` : "—"
-    );
+    setText("mDifficulty", data.summary.total_sessions ? `${data.summary.average_difficulty}/5` : "—");
     renderSessions(data.sessions);
   } catch (error) {
     setText("modalName", "Could not load student");
@@ -149,6 +185,32 @@ async function loadStudents() {
   }
 }
 
+async function loadAlerts() {
+  try {
+    const data = await apiRequest(`/api/teacher/alerts?status=${alertView}`);
+    setText("statAlerts", data.open_count);
+    renderAlerts(data.alerts);
+  } catch (error) {
+    if (error.status === 401) {
+      logout();
+      return;
+    }
+    document.getElementById("alertList").innerHTML =
+      `<p class="text-muted small mb-0">${escapeHtml(error.message)}</p>`;
+  }
+}
+
+async function markReviewed(id, button) {
+  button.disabled = true;
+  try {
+    await apiRequest(`/api/teacher/alerts/${id}/review`, { method: "POST" });
+    loadAlerts();
+  } catch (error) {
+    showAlert(error.message);
+    button.disabled = false;
+  }
+}
+
 function init() {
   if (!getToken() || !getUser()) {
     window.location.href = "index.html";
@@ -158,15 +220,6 @@ function init() {
   const user = getUser();
   setText("avatar", initials(user.name));
   document.getElementById("logoutBtn").addEventListener("click", logout);
-  studentModal = new bootstrap.Modal(document.getElementById("studentModal"));
-
-  document.getElementById("searchInput").addEventListener("input", (event) => {
-    const term = event.target.value.trim().toLowerCase();
-    const filtered = allStudents.filter(
-      (s) => s.name.toLowerCase().includes(term) || s.email.toLowerCase().includes(term)
-    );
-    renderTable(filtered);
-  });
 
   if (user.role !== "teacher") {
     document.getElementById("contentArea").hidden = true;
@@ -177,7 +230,31 @@ function init() {
     return;
   }
 
+  studentModal = new bootstrap.Modal(document.getElementById("studentModal"));
+
+  document.getElementById("searchInput").addEventListener("input", (event) => {
+    const term = event.target.value.trim().toLowerCase();
+    const filtered = allStudents.filter(
+      (s) => s.name.toLowerCase().includes(term) || s.email.toLowerCase().includes(term)
+    );
+    renderTable(filtered);
+  });
+
+  document.querySelectorAll("[data-view]").forEach((button) => {
+    button.addEventListener("click", () => {
+      alertView = button.dataset.view;
+      document.querySelectorAll("[data-view]").forEach((b) => b.classList.toggle("active", b === button));
+      loadAlerts();
+    });
+  });
+
+  document.getElementById("alertList").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-review]");
+    if (button) markReviewed(Number(button.dataset.review), button);
+  });
+
   loadStudents();
+  loadAlerts();
 }
 
 init();
